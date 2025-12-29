@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Case Files - Mystery Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 3px solid #d4af37;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .header-title {
+            flex: 1;
+        }
+
+        h1 {
+            font-size: 2.8em;
+            color: #d4af37;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 1em;
+            color: #a89968;
+            font-style: italic;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-display {
+            background: rgba(212, 175, 55, 0.1);
+            border: 2px solid #d4af37;
+            padding: 10px 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-name {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        .profile-btn, .leaderboard-toggle {
+            padding: 8px 16px;
+            background: #d4af37;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .profile-btn:hover, .leaderboard-toggle:hover {
+            background: #f0d070;
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2a2a3e 0%, #16213e 100%);
+            border: 3px solid #d4af37;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #d4af37;
+            color: #1a1a2e;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .modal h2 {
+            color: #d4af37;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #d4af37;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a2e;
+            border: 2px solid #d4af37;
+            color: #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f0d070;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-buttons button {
+            flex: 1;
+            padding: 12px;
+            background: #d4af37;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-buttons button:hover {
+            background: #f0d070;
+        }
+
+        .form-buttons button.cancel {
+            background: #2a2a3e;
+            color: #d4af37;
+            border: 2px solid #d4af37;
+        }
+
+        .form-buttons button.cancel:hover {
+            background: #d4af37;
+            color: #1a1a2e;
+        }
+
+        .leaderboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .leaderboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .leaderboard-header h2 {
+            font-size: 2.2em;
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            background: linear-gradient(135deg, #2a2a3e 0%, #16213e 100%);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .leaderboard-table thead {
+            background: rgba(212, 175, 55, 0.2);
+            border-bottom: 2px solid #d4af37;
+        }
+
+        .leaderboard-table th {
+            padding: 15px;
+            color: #d4af37;
+            text-align: left;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .leaderboard-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+            color: #b0b0b0;
+        }
+
+        .leaderboard-table tr:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .rank-1 { color: #ffd700; font-weight: bold; }
+        .rank-2 { color: #c0c0c0; font-weight: bold; }
+        .rank-3 { color: #cd7f32; font-weight: bold; }
+
+        .menu-screen {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .case-selection {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .case-selection h2 {
+            font-size: 2.5em;
+            color: #d4af37;
+            margin-bottom: 15px;
+        }
+
+        .case-selection p {
+            font-size: 1.2em;
+            color: #b0b0b0;
+            margin-bottom: 30px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            font-size: 1.1em;
+            background: #2a2a3e;
+            color: #d4af37;
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .filter-btn:hover {
+            background: #d4af37;
+            color: #1a1a2e;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: #d4af37;
+            color: #1a1a2e;
+        }
+
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .case-card {
+            background: linear-gradient(135deg, #2a2a3e 0%, #16213e 100%);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .case-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .case-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(212, 175, 55, 0.3);
+            border-color: #f0d070;
+        }
+
+        .case-card h3 {
+            color: #d4af37;
+            font-size: 1.6em;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .case-card p {
+            color: #b0b0b0;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .case-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .difficulty-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .difficulty-badge.easy {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        .difficulty-badge.medium {
+            background: #f39c12;
+            color: #fff;
+        }
+
+        .difficulty-badge.hard {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        #dashboard {
+            display: none;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            height: 80vh;
+        }
+
+        .panel {
+            background: linear-gradient(135deg, #2a2a3e 0%, #16213e 100%);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .panel h3 {
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 10px;
+        }
+
+        #caseFileContent {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        #caseFileContent h4 {
+            color: #d4af37;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        #caseFileContent p {
+            color: #b0b0b0;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        #caseFileContent strong {
+            color: #d4af37;
+        }
+
+        .evidence-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .evidence-item {
+            background: #1a1a2e;
+            border: 2px solid #d4af37;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .evidence-item:hover {
+            background: #2a2a3e;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+            border-color: #f0d070;
+        }
+
+        .evidence-name {
+            color: #d4af37;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .evidence-desc {
+            color: #b0b0b0;
+            font-size: 0.9em;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #d4af37;
+        }
+
+        .suspects-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .suspect-item {
+            background: #1a1a2e;
+            border: 2px solid #d4af37;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .suspect-item:hover {
+            background: #2a2a3e;
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+            transform: translateX(5px);
+            border-color: #f0d070;
+        }
+
+        .suspect-name {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .suspect-role {
+            color: #b0b0b0;
+            font-size: 0.9em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #d4af37;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #f0d070;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        button.secondary {
+            background: #2a2a3e;
+            color: #d4af37;
+            border: 2px solid #d4af37;
+        }
+
+        button.secondary:hover {
+            background: #d4af37;
+            color: #1a1a2e;
+        }
+
+        .back-button {
+            margin-bottom: 20px;
+        }
+
+        #usernameModal .modal-content {
+            text-align: center;
+        }
+
+        #usernameModal h2 {
+            font-size: 1.8em;
+            margin-bottom: 30px;
+        }
+
+        #usernameModal .form-group {
+            margin-bottom: 25px;
+        }
+
+        #usernameModal input {
+            text-align: center;
+            font-size: 1.1em;
+            padding: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #d4af37;
+            padding: 40px 0;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 1024px) {
+            #dashboard {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .cases-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">
+            <h1>🔍 DETECTIVE CASE FILES</h1>
+            <p class="subtitle">Solve the mystery. Find the culprit. Get the score.</p>
+        </div>
+        <div class="header-right">
+            <div class="user-display">
+                <span>👤</span>
+                <span class="user-name" id="headerUsername">Detective</span>
+            </div>
+            <button class="profile-btn" onclick="openProfileModal()">Profile</button>
+            <button class="leaderboard-toggle" onclick="toggleLeaderboard()">🏆 Leaderboard</button>
+        </div>
+    </header>
+
+    <!-- Username Setup Modal -->
+    <div id="usernameModal" class="modal active">
+        <div class="modal-content">
+            <h2>Welcome, Detective!</h2>
+            <p style="color: #b0b0b0; margin-bottom: 30px;">Enter your detective name to begin:</p>
+            <div class="form-group">
+                <input type="text" id="usernameInput" placeholder="Your detective name" maxlength="20">
+            </div>
+            <div class="form-buttons">
+                <button onclick="setUsername()">Start Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeProfileModal()">×</button>
+            <h2>Detective Profile</h2>
+            <div class="form-group">
+                <label>Detective Name</label>
+                <input type="text" id="profileUsername" placeholder="Your name">
+            </div>
+            <div style="background: rgba(212, 175, 55, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <p style="color: #d4af37; margin-bottom: 8px;"><strong>Stats:</strong></p>
+                <p style="color: #b0b0b0;">Cases Solved: <span id="casesSolved" style="color: #d4af37;">0</span></p>
+                <p style="color: #b0b0b0;">Total Score: <span id="totalScore" style="color: #d4af37;">0</span></p>
+                <p style="color: #b0b0b0;">Rank: <span id="userRank" style="color: #d4af37;">#--</span></p>
+            </div>
+            <div class="form-buttons">
+                <button onclick="saveProfileChanges()">Save Changes</button>
+                <button class="cancel" onclick="closeProfileModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard View -->
+    <div id="leaderboardView" style="display: none; margin-top: 30px;">
+        <div class="leaderboard-container">
+            <div class="leaderboard-header">
+                <h2>🏆 GLOBAL LEADERBOARD</h2>
+                <p style="color: #a89968;">Top Detective Investigators</p>
+            </div>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">Rank</th>
+                        <th style="width: 35%;">Detective Name</th>
+                        <th style="width: 20%;">Cases Solved</th>
+                        <th style="width: 20%;">Total Score</th>
+                        <th style="width: 20%;">Avg Score</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <tr><td colspan="5" style="text-align: center; color: #d4af37;">Loading leaderboard...</td></tr>
+                </tbody>
+            </table>
+            <button class="secondary" onclick="toggleLeaderboard()" style="margin: 0 auto; display: block;">← Back to Game</button>
+        </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="menuScreen" class="menu-screen">
+        <div class="case-selection">
+            <h2>CASE SELECTION</h2>
+            <p>Choose a case to begin your investigation</p>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-difficulty="all">All Cases</button>
+                <button class="filter-btn" data-difficulty="easy">Easy ⭐</button>
+                <button class="filter-btn" data-difficulty="medium">Medium ⭐⭐</button>
+                <button class="filter-btn" data-difficulty="hard">Hard ⭐⭐⭐</button>
+            </div>
+
+            <div class="cases-grid" id="casesGrid">
+                <p class="loading">Loading cases...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Case Dashboard -->
+    <div id="dashboard">
+        <div class="panel">
+            <button class="back-button secondary" onclick="goBackToMenu()">← Back to Menu</button>
+            <h3>CASE FILE</h3>
+            <div id="caseFileContent"></div>
+        </div>
+
+        <div class="panel">
+            <h3>EVIDENCE</h3>
+            <div class="evidence-gallery" id="evidenceGallery"></div>
+        </div>
+
+        <div class="panel">
+            <h3>SUSPECTS</h3>
+            <div class="suspects-container" id="suspectsContainer"></div>
+            <div class="button-group">
+                <button onclick="makeAccusation()">Make Accusation</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ CONFIGURATION ============
+        // UPDATED: Uses relative path instead of localhost
+        // This will work both locally and when deployed
+        const API_URL = '/api';
+
+        // ============ STATE & VARIABLES ============
+        let CASES = [];
+        let currentCase = null;
+        let currentUser = null;
+        let leaderboardData = [];
+
+        // ============ INITIALIZATION ============
+        function init() {
+            const savedUser = localStorage.getItem('detectiveUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                document.getElementById('usernameModal').classList.remove('active');
+                initGame();
+            }
+        }
+
+        function setUsername() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (!username) {
+                alert('Please enter your detective name!');
+                return;
+            }
+            currentUser = {
+                userId: 'user_' + Date.now(),
+                username: username,
+                casesSolved: 0,
+                totalScore: 0,
+                caseScores: []
+            };
+            localStorage.setItem('detectiveUser', JSON.stringify(currentUser));
+            
+            // Save user to backend
+            saveUserToBackend();
+            
+            document.getElementById('usernameModal').classList.remove('active');
+            initGame();
+        }
+
+        function saveUserToBackend() {
+            fetch(API_URL + '/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(currentUser)
+            }).catch(err => console.log('Backend save error (will use localStorage):', err.message));
+        }
+
+        function initGame() {
+            updateHeaderUsername();
+            loadCases();
+            setupEventListeners();
+        }
+
+        function updateHeaderUsername() {
+            document.getElementById('headerUsername').textContent = currentUser.username;
+        }
+
+        function loadCases() {
+            document.getElementById('casesGrid').innerHTML = '<p class="loading">Loading cases from server...</p>';
+            
+            fetch(API_URL + '/cases')
+                .then(res => res.json())
+                .then(data => {
+                    CASES = Array.isArray(data) ? data : [];
+                    if (CASES.length === 0) {
+                        document.getElementById('casesGrid').innerHTML = '<p class="loading" style="color: #e74c3c;">Failed to load cases. Ensure backend is running on port 5000.</p>';
+                        return;
+                    }
+                    displayMenu('all');
+                })
+                .catch(err => {
+                    console.error('Error loading cases:', err);
+                    document.getElementById('casesGrid').innerHTML = '<p class="loading" style="color: #e74c3c;">⚠️ Backend server not running. Please start: npm start</p>';
+                });
+        }
+
+        function setupEventListeners() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    displayMenu(e.target.dataset.difficulty);
+                });
+            });
+        }
+
+        // ============ MENU & CASE SELECTION ============
+        function displayMenu(difficulty = 'all') {
+            document.getElementById('menuScreen').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('leaderboardView').style.display = 'none';
+
+            const casesGrid = document.getElementById('casesGrid');
+            casesGrid.innerHTML = '';
+
+            let casesToShow = CASES;
+            if (difficulty !== 'all') {
+                casesToShow = CASES.filter(c => c.difficulty === difficulty);
+            }
+
+            if (casesToShow.length === 0) {
+                casesGrid.innerHTML = '<p class="loading">No cases found.</p>';
+                return;
+            }
+
+            casesToShow.forEach(caseData => {
+                const card = document.createElement('div');
+                card.className = 'case-card';
+                card.innerHTML = `
+                    <h3>${caseData.title}</h3>
+                    <p>${caseData.description}</p>
+                    <div class="case-meta">
+                        <span class="difficulty-badge ${caseData.difficulty}">${caseData.difficulty.toUpperCase()}</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => startCase(caseData.caseId));
+                casesGrid.appendChild(card);
+            });
+        }
+
+        function startCase(caseId) {
+            currentCase = CASES.find(c => c.caseId === caseId);
+            if (!currentCase) return;
+
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+            document.getElementById('leaderboardView').style.display = 'none';
+
+            // Render case file
+            let caseHTML = `
+                <h4>${currentCase.title}</h4>
+                <p><strong>Crime Type:</strong> ${currentCase.crimeType}</p>
+                <p><strong>Difficulty:</strong> ${currentCase.difficulty.toUpperCase()}</p>
+                <p><strong>Victim(s):</strong> ${currentCase.victim.name}</p>
+                <p style="margin-top: 15px;"><strong>Description:</strong></p>
+                <p>${currentCase.description}</p>
+                <p style="margin-top: 15px;"><strong>Crime Scene:</strong></p>
+                <p>📍 ${currentCase.crimeScene.location}</p>
+                <p style="color: #d4af37; font-size: 0.9em;">Details: ${currentCase.crimeScene.details}</p>
+            `;
+            document.getElementById('caseFileContent').innerHTML = caseHTML;
+
+            // Render evidence
+            const evidenceGallery = document.getElementById('evidenceGallery');
+            evidenceGallery.innerHTML = '';
+            if (currentCase.evidence && currentCase.evidence.length > 0) {
+                currentCase.evidence.forEach(ev => {
+                    const div = document.createElement('div');
+                    div.className = 'evidence-item';
+                    div.innerHTML = `
+                        <div class="evidence-name">🔍 ${ev.name}</div>
+                        <div class="evidence-desc" style="display:none;">${ev.description}</div>
+                    `;
+                    div.onclick = () => {
+                        const desc = div.querySelector('.evidence-desc');
+                        desc.style.display = desc.style.display === 'none' ? 'block' : 'none';
+                    };
+                    evidenceGallery.appendChild(div);
+                });
+            }
+
+            // Render suspects
+            const suspectsContainer = document.getElementById('suspectsContainer');
+            suspectsContainer.innerHTML = '';
+            if (currentCase.suspects && currentCase.suspects.length > 0) {
+                currentCase.suspects.forEach(s => {
+                    const div = document.createElement('div');
+                    div.className = 'suspect-item';
+                    div.innerHTML = `
+                        <div class="suspect-name">👤 ${s.name}</div>
+                        <div class="suspect-role">${s.occupation}</div>
+                        <div style="color: #a89968; font-size: 0.85em; margin-top: 5px;">Age: ${s.age}</div>
+                    `;
+                    suspectsContainer.appendChild(div);
+                });
+            }
+        }
+
+        function makeAccusation() {
+            if (!currentCase) return;
+
+            const suspectName = prompt('Who do you accuse? (Enter suspect name):');
+            if (!suspectName) return;
+
+            const suspect = currentCase.suspects.find(s => s.name.toLowerCase() === suspectName.toLowerCase());
+
+            if (!suspect) {
+                alert('❌ Suspect not found! Check the spelling.');
+                return;
+            }
+
+            const solution = currentCase.solution;
+            if (suspect.id === solution.culprit_id) {
+                const score = calculateScore(currentCase.difficulty);
+                currentUser.casesSolved++;
+                currentUser.totalScore += score;
+                currentUser.caseScores.push({ case: currentCase.title, score: score });
+                localStorage.setItem('detectiveUser', JSON.stringify(currentUser));
+
+                // Save to backend
+                fetch(API_URL + '/save-progress', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: currentUser.userId,
+                        caseId: currentCase.caseId,
+                        score: score,
+                        solved: true
+                    })
+                }).catch(err => console.log('Backend progress save error:', err.message));
+
+                alert(`✅ CASE SOLVED!\n\n👤 Culprit: ${suspect.name}\n⚖️ Method: ${solution.method}\n🎯 Motive: ${solution.motive_explanation}\n\n📊 Score: +${score} points\n💼 Total Cases: ${currentUser.casesSolved}\n🏆 Total Score: ${currentUser.totalScore}`);
+                
+                loadLeaderboard();
+                goBackToMenu();
+            } else {
+                alert(`❌ WRONG!\n\n${suspect.name} is innocent. Keep investigating!`);
+            }
+        }
+
+        function calculateScore(difficulty) {
+            const baseScore = { easy: 50, medium: 100, hard: 150 };
+            return baseScore[difficulty] || 50;
+        }
+
+        function goBackToMenu() {
+            displayMenu('all');
+        }
+
+        // ============ PROFILE MODAL ============
+        function openProfileModal() {
+            document.getElementById('profileUsername').value = currentUser.username;
+            document.getElementById('casesSolved').textContent = currentUser.casesSolved;
+            document.getElementById('totalScore').textContent = currentUser.totalScore;
+            
+            const rank = leaderboardData.findIndex(u => u.userId === currentUser.userId) + 1;
+            document.getElementById('userRank').textContent = rank > 0 ? '#' + rank : '#--';
+            
+            document.getElementById('profileModal').classList.add('active');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+        }
+
+        function saveProfileChanges() {
+            const newUsername = document.getElementById('profileUsername').value.trim();
+            if (!newUsername) {
+                alert('Please enter a valid username!');
+                return;
+            }
+            currentUser.username = newUsername;
+            localStorage.setItem('detectiveUser', JSON.stringify(currentUser));
+            updateHeaderUsername();
+            saveUserToBackend();
+            loadLeaderboard();
+            closeProfileModal();
+            alert('✅ Profile updated!');
+        }
+
+        // ============ LEADERBOARD ============
+        function loadLeaderboard() {
+            fetch(API_URL + '/leaderboard')
+                .then(r => r.json())
+                .then(data => {
+                    leaderboardData = Array.isArray(data) ? data : [];
+                    
+                    // Add current user if not in leaderboard
+                    if (currentUser && !leaderboardData.find(u => u.userId === currentUser.userId)) {
+                        leaderboardData.push({
+                            userId: currentUser.userId,
+                            username: currentUser.username,
+                            casesSolved: currentUser.casesSolved,
+                            totalScore: currentUser.totalScore
+                        });
+                    }
+                    
+                    // Sort by score
+                    leaderboardData.sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+                    renderLeaderboard();
+                })
+                .catch(err => {
+                    console.log('Leaderboard error:', err);
+                    leaderboardData = [];
+                    renderLeaderboard();
+                });
+        }
+
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            if (leaderboardData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #d4af37; padding: 20px;">Be the first to solve a case!</td></tr>';
+                return;
+            }
+
+            leaderboardData.forEach((user, idx) => {
+                const rank = idx + 1;
+                const avgScore = user.casesSolved > 0 ? Math.round((user.totalScore || 0) / user.casesSolved) : 0;
+                const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="${rankClass}"><strong>${rank}</strong></td>
+                    <td class="${rankClass}"><strong>${user.username}</strong></td>
+                    <td>${user.casesSolved || 0}</td>
+                    <td>${user.totalScore || 0}</td>
+                    <td>${avgScore}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function toggleLeaderboard() {
+            const leaderboardView = document.getElementById('leaderboardView');
+            const menuScreen = document.getElementById('menuScreen');
+
+            if (leaderboardView.style.display === 'none') {
+                leaderboardView.style.display = 'block';
+                menuScreen.style.display = 'none';
+                loadLeaderboard();
+            } else {
+                leaderboardView.style.display = 'none';
+                menuScreen.style.display = 'block';
+            }
+        }
+
+        // ============ START APPLICATION ============
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
